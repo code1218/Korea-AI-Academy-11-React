@@ -1,0 +1,87 @@
+.product-table {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-grow: 1;
+    min-height: 0;
+
+    &>.table-info {
+        display: flex;
+        justify-content: space-between;
+        color: #666;
+
+        & b {
+            color: #2f5597;
+        }
+    }
+
+    &>.table-wrap {
+        flex-grow: 1;
+        box-sizing: border-box;
+        border: 1px solid #dbdbdb;
+        border-radius: 4px;
+        overflow-y: auto;
+
+        /* 수정/삭제 모드일 때만 행에 손가락 커서 + hover */
+        &.checkable tbody>tr {
+            cursor: pointer;
+
+            &:hover {
+                background-color: #f2f6fc;
+            }
+        }
+
+        &>table {
+            border-collapse: collapse;
+            width: 100%;
+
+            & th,
+            & td {
+                border-bottom: 1px solid #eeeeee;
+                padding: 8px 10px;
+                text-align: center;
+            }
+
+            & th {
+                position: sticky;
+                top: 0;
+                color: #ffffff;
+                background-color: #2f5597;
+            }
+
+            & .check {
+                width: 40px;
+
+                &>input {
+                    cursor: pointer;
+
+                    &:disabled {
+                        cursor: default;
+                    }
+                }
+            }
+
+            & tbody>tr {
+
+                &.selected {
+                    background-color: #dce8fa;
+                    font-weight: bold;
+                }
+            }
+
+            & td.left {
+                text-align: left;
+            }
+
+            & td.right {
+                text-align: right;
+            }
+
+            & td.empty {
+                padding: 40px 0;
+                color: #999;
+                cursor: default;
+            }
+        }
+    }
+}

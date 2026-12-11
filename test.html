@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+
+<body>
+    <script>
+        let lastId = 0;
+
+        let states = [];
+
+        function useState(initValue) {
+            const newState = {
+                id: lastId + 1,
+                value: initValue,
+            };
+
+            states = [...states, newState];
+
+            function setValue(s) {
+                const id = lastId + 1;
+                console.log(typeof (s));
+
+                if (typeof (s) === "function") {
+                    states.find(state => state.id === id).value = s(state[0].value);
+                } else {
+                    states.find(state => state.id === id).value = s;
+                }
+            }
+
+            return [newState.value, setValue];
+        }
+
+        function App() {
+
+            const [form, setForm] = useState(1);
+
+            setForm((prev) => {
+                return prev + 100;
+            });
+
+            return;
+        }
+
+        App();
+
+    </script>
+</body>
+
+</html>
