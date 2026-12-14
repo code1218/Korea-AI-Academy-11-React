@@ -1,26 +1,10 @@
 import { useState } from "react";
 import "./app.css";
 import ProductTable from "./components/ProductTable";
+import ProductForm from "./components/ProductForm";
 
 function App() {
-    const CATEGORIES = [
-        {
-            id: 1,
-            name: "전자기기",
-        },
-        {
-            id: 2,
-            name: "사무용품",
-        },
-        {
-            id: 3,
-            name: "식품",
-        },
-        {
-            id: 4,
-            name: "생활용품",
-        },
-    ]
+
 
     const [productObj, setProductObj] = useState({
         lastId: 0,
@@ -44,8 +28,22 @@ function App() {
         ],
     });
 
+    const EMPTY_FORM = {
+        code: "",
+        name: "",
+        category: "",
+        price: "",
+        stock: "",
+        regDate: ""
+    };
+
     const [searchInput, setSearchInput] = useState("");
     const [keyword, setKeyword] = useState("");
+    const [mode, setMode] = useState("view");
+    const [checkedIds, setCheckedIds] = useState([]);
+    const [form, setForm] = useState(EMPTY_FORM);
+
+    const isFormEnabled = mode === "register" || (mode === "modify" && checkedIds.length === 1);
 
     const handleSearchInputOnKeyDown = (e) => {
         if (e.key === "Enter") {
@@ -59,6 +57,79 @@ function App() {
 
     const filteredProducts = productObj.products.filter(p => p.code.includes(keyword) || p.name.includes(keyword) || p.category.includes(keyword));
 
+    const resetAll = () => {
+        setMode("view");
+        setCheckedIds([]);
+        setForm(EMPTY_FORM);
+    }
+
+    const handleRegisterOnClick = () => {
+        resetAll();
+        setMode("register");
+        setForm(prev => ({
+            ...prev,
+            code: "P-",
+        }));
+    }
+
+    const handleModifyOnClick = () => {
+        resetAll();
+        setMode("modify");
+    }
+
+    const handleDeleteOnClick = () => {
+        resetAll();
+        setMode("delete");
+    }
+
+    const handleConfirmOnClick = () => {
+        if (mode === "register") {
+            registerProduct();
+        }
+
+        resetAll();
+    }
+
+    const handleCancelOnClick = () => {
+        resetAll();
+    }
+
+    const registerProduct = () => {
+        setProductObj(prev => ({
+            lastId: prev.lastId + 1,
+            products: [
+                ...prev.products,
+                {
+                    id: prev.lastId + 1,
+                    ...form,
+                }
+            ]
+        }));
+    }
+
+    const deleteProducts = () => {
+
+    }
+
+
+    const handleCheckOnChange = (productId) => {
+        if (mode === "delete") {
+            if (checkedIds.includes(productId)) {
+                setCheckedIds(prev => prev.filter(pId => pId !== productId));
+            } else {
+                setCheckedIds(prev => [...prev, productId]);
+            }
+            return;
+        }
+
+        if (mode === "modify") {
+
+        }
+    }
+
+    const handleCheckAllOnChange = (e) => {
+
+    }
 
 
     return <div className="layout">
@@ -67,13 +138,13 @@ function App() {
                 <nav>
                     <div className="header-button-group">
                         <div>
-                            <button>등록</button>
-                            <button>수정</button>
-                            <button>삭제</button>
+                            <button onClick={handleRegisterOnClick}>등록</button>
+                            <button onClick={handleModifyOnClick}>수정</button>
+                            <button onClick={handleDeleteOnClick}>삭제</button>
                         </div>
                         <div>
-                            <button>확인</button>
-                            <button>취소</button>
+                            <button onClick={handleConfirmOnClick}>확인</button>
+                            <button onClick={handleCancelOnClick}>취소</button>
                         </div>
                     </div>
                     <div>
@@ -81,42 +152,9 @@ function App() {
                         <button onClick={handleSearchOnClick}>조회</button>
                     </div>
                 </nav>
-                <section>
-                    <div>
-                        <div>
-                            <label htmlFor="">상품코드</label>
-                            <input type="text" />
-                        </div>
-                        <div>
-                            <label htmlFor="">상품명</label>
-                            <input type="text" />
-                        </div>
-                        <div>
-                            <label htmlFor="">분류</label>
-                            <select name="">
-                                {
-                                    CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)
-                                }
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <div>
-                            <label htmlFor="">단가(원)</label>
-                            <input type="number" min={0} step={100} />
-                        </div>
-                        <div>
-                            <label htmlFor="">재고 수량</label>
-                            <input type="number" min={0} />
-                        </div>
-                        <div>
-                            <label htmlFor="">등록일</label>
-                            <input type="date" />
-                        </div>
-                    </div>
-                </section>
+                <ProductForm form={form} setForm={setForm} disabled={!isFormEnabled} />
             </header>
-            <ProductTable products={filteredProducts} totalCount={productObj.products.length} />
+            <ProductTable mode={mode} products={filteredProducts} checkedIds={checkedIds} totalCount={productObj.products.length} onCheck={handleCheckOnChange} onCheckAll={handleCheckAllOnChange} />
         </div>
     </div >
 }

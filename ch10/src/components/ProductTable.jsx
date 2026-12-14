@@ -1,5 +1,6 @@
-function ProductTable({ products, totalCount }) {
+function ProductTable({ mode, products, checkedIds, totalCount, onCheck, onCheckAll }) {
     const totalAmount = products.reduce((acc, cur) => acc + (cur.price * cur.stock), 0);
+    const isCheckable = ["modify", "delete"].includes(mode);
 
     return <main>
         <div>
@@ -10,7 +11,7 @@ function ProductTable({ products, totalCount }) {
             <thead>
                 <tr>
                     <th>
-                        <input type="checkbox" />
+                        <input type="checkbox" disabled={!isCheckable || mode !== "delete"} onChange={onCheckAll} />
                     </th>
                     <th>상품코드</th>
                     <th>상품명</th>
@@ -25,7 +26,7 @@ function ProductTable({ products, totalCount }) {
                     products.map(p => (
                         <tr key={p.id}>
                             <td>
-                                <input type="checkbox" />
+                                <input type="checkbox" disabled={!isCheckable} checked={checkedIds.includes(p.id)} onChange={() => onCheck(p.id)} />
                             </td>
                             <td>{p.code}</td>
                             <td>{p.name}</td>
