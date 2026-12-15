@@ -85,6 +85,10 @@ function App() {
     const handleConfirmOnClick = () => {
         if (mode === "register") {
             registerProduct();
+        } else if (mode === "delete") {
+            deleteProducts();
+        } else if (mode === "modify") {
+            modifyProduct();
         }
 
         resetAll();
@@ -108,7 +112,25 @@ function App() {
     }
 
     const deleteProducts = () => {
+        setProductObj(prev => ({
+            ...prev,
+            products: prev.products.filter(p => !checkedIds.includes(p.id)),
+        }));
+    }
 
+    const modifyProduct = () => {
+        setProductObj(prev => ({
+            ...prev,
+            products: prev.products.map(p => {
+                if (p.id === checkedIds[0]) {
+                    return {
+                        ...p,
+                        ...form,
+                    }
+                }
+                return p;
+            })
+        }))
     }
 
 
@@ -123,12 +145,25 @@ function App() {
         }
 
         if (mode === "modify") {
+            // setCheckedIds(checkedIds.includes(productId) ? [] : [productId]);
+            if (checkedIds.includes(productId)) {
+                setCheckedIds([]);
+                setForm(EMPTY_FORM);
+            } else {
+                setCheckedIds([productId]);
+                const { id, ...rest } = filteredProducts.find(p => p.id === productId);
+                setForm(rest);
+            }
 
         }
     }
 
     const handleCheckAllOnChange = (e) => {
-
+        if (e.target.checked) {
+            setCheckedIds(filteredProducts.map(p => p.id));
+        } else {
+            setCheckedIds([]);
+        }
     }
 
 

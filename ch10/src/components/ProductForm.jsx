@@ -67,7 +67,8 @@ function ProductForm({ form, setForm, disabled }) {
             </div>
             <div>
                 <label htmlFor="">분류</label>
-                <select name="category" value={form.category} onChange={handleFormOnChange} disabled={disabled}>
+                <select name="category" value={CATEGORIES.find(c => c.name === form.category)?.id ?? ""} onChange={handleFormOnChange} disabled={disabled}>
+                    <option disabled={true} value="">선택하세요.</option>
                     {
                         CATEGORIES.map(c => <option key={c.id} value={c.id}>{c.name}</option>)
                     }
